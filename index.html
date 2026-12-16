@@ -101,6 +101,7 @@ nav a.cur{background:var(--bark);color:var(--paper)}
     <summary>Music settings</summary>
     <div class="set">
       <label>Spotify playlist link<input id="link" placeholder="https://open.spotify.com/playlist/..."></label>
+      <label>Spotify client ID<input id="cid" placeholder="Paste your client ID here"></label>
       <label>Average song length (minutes)<input id="len" type="number" min="1" max="10" step="0.5"></label>
       <div><button id="conn">Connect Spotify</button> <span id="sps"></span></div>
       <p class="note">Open Spotify on your phone or computer first. Tap a task and your playlist plays there. The record shows the real song and album cover, and the alarm rings after the last song.</p>
@@ -134,7 +135,7 @@ nav a.cur{background:var(--bark);color:var(--paper)}
 </section>
 <div class="check"></div>
 <script>
-var CLIENT_ID="PASTE_YOUR_CLIENT_ID_HERE";
+var CLIENT_ID=localStorage.getItem("sp_cid")||"2c5ff48decb14987bc0d1ddbbc1f45ff";
 var REDIRECT=location.origin+location.pathname;
 var $=function(i){return document.getElementById(i)};
 function today(){var d=new Date();return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate()}
@@ -155,7 +156,7 @@ function render(){
   $("count").textContent=d+" of "+S.tasks.length+" done"+((S.last==today()||S.last==yest())&&S.streak?" · "+S.streak+" day streak":"");
   $("meter").className="meter"+(p==100?" full":"");
   $("date").textContent=new Date().toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long"});
-  $("link").value=S.link;$("len").value=S.len;
+  $("link").value=S.link;$("len").value=S.len;$("cid").value=CLIENT_ID;
   S.hist=S.hist||{};S.hist[S.date]={d:d,n:S.tasks.length};save();hab();
 }
 function by(i){return S.tasks.filter(function(k){return k.id==i})[0]}
@@ -218,7 +219,7 @@ async function token(){
   return j.access_token?keep(j):null}
 function rnd(n){var a=new Uint8Array(n);crypto.getRandomValues(a);return Array.from(a,function(b){return"abcdefghijklmnopqrstuvwxyz0123456789"[b%36]}).join("")}
 async function connect(){
-  if(CLIENT_ID.indexOf("PASTE")==0){$("sps").textContent="Add your client ID at the top of the file first.";return}
+  if(!CLIENT_ID){$("sps").textContent="Paste your client ID in the box above first.";return}
   var v=rnd(64),d=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(v)),c=btoa(String.fromCharCode.apply(null,new Uint8Array(d))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
   localStorage.setItem("sp_v",v);
   location.href="https://accounts.spotify.com/authorize?"+new URLSearchParams({client_id:CLIENT_ID,response_type:"code",redirect_uri:REDIRECT,scope:"user-read-playback-state user-modify-playback-state",code_challenge_method:"S256",code_challenge:c})}
@@ -229,6 +230,7 @@ async function back(){
   history.replaceState(null,"",location.pathname+"#today");status()}
 function status(){$("sps").textContent=tok()?"Connected":"Not connected";$("conn").textContent=tok()?"Reconnect Spotify":"Connect Spotify"}
 $("conn").onclick=connect;
+$("cid").onchange=function(){CLIENT_ID=this.value.trim();localStorage.setItem("sp_cid",CLIENT_ID)};
 async function api(p,m,b){
   var t=await token();if(!t)return null;
   var r=await fetch("https://api.spotify.com/v1"+p,{method:m||"GET",headers:{Authorization:"Bearer "+t,"Content-Type":"application/json"},body:b?JSON.stringify(b):undefined});
