@@ -63,18 +63,31 @@ nav a{font-weight:600;color:var(--bark);text-decoration:none;border:3px solid va
 nav a.cur{background:var(--bark);color:var(--paper)}
 .pg{display:none}.pg.cur{display:block}
 .play{max-width:980px;margin:auto;padding:24px 6vw;text-align:center}
-.deck{position:relative;width:min(80vw,400px);margin:30px auto}
-.rec{aspect-ratio:1;border-radius:50%;background:repeating-radial-gradient(circle,#1c1510 0 2px,#2c2118 2px 4px);border:4px solid var(--bark);display:grid;place-items:center;animation:spin 3.2s linear infinite;animation-play-state:paused}
-.rec.spin{animation-play-state:running}
 .lab{width:42%;aspect-ratio:1;border-radius:50%;border:3px solid var(--bark);position:relative;background:var(--clay)}
 .lab::after{content:"";position:absolute;inset:44%;background:var(--cream);border:2px solid var(--bark);border-radius:50%}
-.arm{position:absolute;top:-3%;right:-7%;width:48%;height:10px;background:var(--clay);border:3px solid var(--bark);border-radius:9px;transform-origin:right center;transform:rotate(-26deg);transition:transform .8s}
-.rec.spin~.arm{transform:rotate(8deg)}
 @keyframes spin{to{transform:rotate(1turn)}}
 .play .btns{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:16px}
 .play a{color:var(--bark);background:var(--sage);border:3px solid var(--bark);border-radius:99px;padding:8px 16px;font-weight:600;text-decoration:none}
 .sbig{font:400 clamp(90px,26vw,200px)/1 'Archivo Black',sans-serif;color:var(--rust)}
 .t{cursor:pointer}.tn{font-weight:600;min-height:1.5em;margin-top:4px}
+.tt{position:relative;width:min(90vw,480px);aspect-ratio:1;margin:24px auto;background:linear-gradient(160deg,#6a5240,#3f3025);border:4px solid var(--bark);border-radius:22px;box-shadow:0 8px 0 #251b14}
+.pw{position:absolute;inset:0;display:grid;place-items:center}
+.plat{position:relative;width:88%;aspect-ratio:1;border-radius:50%;background:var(--clay);padding:4%;border:3px solid #241a13;animation:spin 4s linear infinite;animation-play-state:paused}
+.plat::after{content:"";position:absolute;top:1.4%;left:48%;width:4%;aspect-ratio:1;border-radius:50%;background:var(--bark)}
+.vin{width:100%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,transparent 46%,rgba(255,255,255,.06) 47% 48%,transparent 49% 64%,rgba(255,255,255,.06) 65% 66%,transparent 67%),#1b140f;display:grid;place-items:center}
+.plat.spin{animation-play-state:running}
+.dots{display:flex;gap:6px;justify-content:center;margin:10px 0}
+.dots i{width:30px;height:9px;border-radius:9px;border:2px solid var(--bark);background:var(--paper)}
+.dots i.d{background:var(--olive)}.dots i.c{background:var(--clay)}
+.nx{display:flex;align-items:center;gap:14px;max-width:480px;margin:16px auto 0;padding:12px 14px;background:var(--paper);border:3px solid var(--bark);border-radius:16px;text-align:left}
+.nx[hidden]{display:none}
+.nxa{width:56px;height:56px;border-radius:8px;border:2px solid var(--bark);object-fit:cover;flex:none}
+.nxa[hidden]{display:none}
+.nxt{flex:1;min-width:0}
+.nxl{font-weight:600;font-size:14px;color:var(--rust)}
+.nxn{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nxr{font-size:15px;opacity:.75;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.skip{display:flex;align-items:center;gap:8px;flex:none}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
@@ -125,10 +138,14 @@ nav a.cur{background:var(--bark);color:var(--paper)}
 <section class="pg" id="pg-play">
   <div class="play">
     <h2 id="dt">Pick a task</h2>
-    <div class="deck"><div class="rec" id="rec"><div class="lab" id="lab"></div></div><div class="arm"></div></div>
+    <div class="tt" aria-hidden="true">
+      <div class="pw"><div class="plat" id="rec"><div class="vin"><div class="lab" id="lab"></div></div></div></div>
+    </div>
     <div class="clock" id="clock">0:00</div>
     <div id="song"></div>
     <div class="tn" id="tn"></div>
+    <div class="dots" id="dots"></div>
+    <div class="nx" id="nx"><img class="nxa" id="nxa" alt="" hidden><div class="nxt"><div class="nxl" id="nxl">Next up</div><div class="nxn" id="nxn">Tap a task to start</div><div class="nxr" id="nxr"></div></div><button class="go skip" id="skip" aria-label="Skip song">Skip <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M5 5l10 7-10 7zM17 5h3v14h-3z"/></svg></button></div>
     <div class="btns"><a id="sp" target="_blank" rel="noopener" hidden>Open Spotify</a><button id="finish" hidden>Tick it off</button><button id="stop">Stop</button></div>
     <p class="note">Real album covers appear on the record once Spotify is connected.</p>
   </div>
@@ -185,7 +202,7 @@ function start(i){
   $("dt").textContent=k.t;
   var a=$("sp"),ok=/^https:\/\/open\.spotify\.com\//.test(S.link);
   a.hidden=!ok;if(ok)a.href=S.link;
-  $("finish").hidden=true;$("rec").classList.add("spin");$("np").hidden=false;location.hash="play";
+  $("nxl").textContent="Next up";$("nxa").hidden=true;$("nxr").textContent="";$("nxn").textContent=tok()?"Starting Spotify...":"Connect Spotify in Music settings to see what's next";$("finish").hidden=true;$("rec").classList.add("spin");$("np").hidden=false;location.hash="play";
   tm=setInterval(tick,250);tick();if(tok())spStart()}
 function tick(){
   if(run.sp){spTick();return}
@@ -222,7 +239,7 @@ async function connect(){
   if(!CLIENT_ID){$("sps").textContent="Paste your client ID in the box above first.";return}
   var v=rnd(64),d=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(v)),c=btoa(String.fromCharCode.apply(null,new Uint8Array(d))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
   localStorage.setItem("sp_v",v);
-  location.href="https://accounts.spotify.com/authorize?"+new URLSearchParams({client_id:CLIENT_ID,response_type:"code",redirect_uri:REDIRECT,scope:"user-read-playback-state user-modify-playback-state",code_challenge_method:"S256",code_challenge:c})}
+  location.href="https://accounts.spotify.com/authorize?"+new URLSearchParams({client_id:CLIENT_ID,response_type:"code",redirect_uri:REDIRECT,scope:"user-read-playback-state user-modify-playback-state user-read-currently-playing",code_challenge_method:"S256",code_challenge:c})}
 async function back(){
   var c=new URLSearchParams(location.search).get("code");if(!c)return;
   var j=await post({grant_type:"authorization_code",code:c,redirect_uri:REDIRECT,client_id:CLIENT_ID,code_verifier:localStorage.getItem("sp_v")});
@@ -237,10 +254,10 @@ async function api(p,m,b){
   return r.status==200?r.json():r.status}
 async function spStart(){
   var r0=run,m=/playlist\/([A-Za-z0-9]+)/.exec(S.link);
-  if(!m){$("tn").textContent="Paste a Spotify playlist link in Music settings to play music.";return}
-  r0.sp=true;r0.n=0;r0.uri="spotify:playlist:"+m[1];$("sp").hidden=true;
+  if(!m){$("tn").textContent="Paste a Spotify playlist link in Music settings to play music.";$("nxn").textContent="Add a playlist link in Music settings";return}
+  r0.sp=true;r0.n=0;r0.uri="spotify:playlist:"+m[1];$("sp").hidden=true;$("nx").hidden=false;$("nxl").textContent="Next up";$("nxn").textContent="";$("nxr").textContent="";$("nxa").hidden=true;dots();
   var d=await api("/me/player/devices"),dv=d&&d.devices&&(d.devices.filter(function(x){return x.is_active})[0]||d.devices[0]);
-  if(!dv){r0.sp=false;$("tn").textContent="No Spotify device found. Open Spotify on your phone or computer, then try again.";return}
+  if(!dv){r0.sp=false;$("tn").textContent="No Spotify device found. Open Spotify on your phone or computer, then try again.";$("nxn").textContent="Open Spotify on a device, then tap the task again";return}
   await api("/me/player/shuffle?state=true&device_id="+dv.id,"PUT");
   await api("/me/player/play?device_id="+dv.id,"PUT",{context_uri:r0.uri});
   clearInterval(pt);pt=setInterval(poll,1500);poll()}
@@ -249,7 +266,7 @@ async function poll(){
   var s=await api("/me/player");
   if(!run||!s||s===204||!s.item||!s.context||s.context.uri!=run.uri)return;
   var it=s.item,im=it.album.images[0];
-  if(it.id!=run.tid){run.tid=it.id;run.n++}
+  if(it.id!=run.tid){run.tid=it.id;run.n++;run.sk=0;nextUp();dots()}
   run.st={rem:it.duration_ms-s.progress_ms,t:Date.now(),pl:s.is_playing};
   $("tn").textContent=it.name+" - "+it.artists.map(function(a){return a.name}).join(", ");
   if(im)$("lab").style.background="url("+im.url+") center/cover";
@@ -263,6 +280,21 @@ function spTick(){
   var t=Math.ceil(Math.max(0,s.rem-(s.pl?Date.now()-s.t:0))/1000);
   $("clock").textContent=Math.floor(t/60)+":"+("0"+t%60).slice(-2);
   $("song").textContent="Song "+Math.min(run.n,run.songs)+" of "+run.songs}
+function dots(){var h="";for(var i=0;i<run.songs;i++)h+='<i class="'+(i<run.n-1?"d":i==run.n-1?"c":"")+'"></i>';$("dots").innerHTML=h}
+async function nextUp(){
+  var c=run,q=await api("/me/player/queue");
+  if(!run||run!==c)return;
+  var nx=q&&q.queue&&q.queue[0],last=run.n>=run.songs;
+  $("nxl").textContent=last?"Last song":"Next up";$("nxa").hidden=true;$("nxr").textContent="";
+  if(last){$("nxn").textContent="The alarm rings when it ends";return}
+  if(!nx){$("nxn").textContent=typeof q=="number"?"Press Reconnect Spotify in Music settings to see what's next":"";return}
+  var im=nx.album.images;if(im.length){$("nxa").src=im[im.length-1].url;$("nxa").hidden=false}
+  $("nxn").textContent=nx.name;$("nxr").textContent=nx.artists.map(function(a){return a.name}).join(", ")}
+$("skip").onclick=async function(){
+  if(!run)return;if(!run.sp){$("nxn").textContent="Skip works once Spotify is playing";return}if(run.sk)return;
+  run.sk=1;run.n=Math.max(run.n-1,0);clearTimeout(run.to);
+  var r=run;setTimeout(function(){if(run===r)r.sk=0},4000);
+  await api("/me/player/next","POST");setTimeout(poll,700)};
 function endRun(){
   if(!run)return;
   clearInterval(tm);clearInterval(pt);clearTimeout(run.to);api("/me/player/pause","PUT");
